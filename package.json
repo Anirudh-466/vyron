@@ -1,0 +1,22 @@
+{
+  "name": "vyron",
+  "version": "1.0.0",
+  "private": true,
+  "description": "VYRON — Real-time social communication platform (split into frontend/ and backend/)",
+  "type": "module",
+  "engines": {
+    "node": ">=22.13.0"
+  },
+  "scripts": {
+    "install:all": "npm --prefix backend install && npm --prefix frontend install",
+    "dev": "concurrently -k -n BACKEND,FRONTEND -c magenta,cyan \"npm --prefix backend run dev\" \"npm --prefix frontend run dev\"",
+    "dev:frontend": "npm --prefix frontend run dev",
+    "dev:backend": "npm --prefix backend run dev",
+    "build": "npm --prefix frontend run build && npm --prefix backend run build",
+    "typecheck": "npm --prefix frontend run typecheck && npm --prefix backend run typecheck",
+    "test:api": "npm --prefix backend run test:api"
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.2"
+  }
+}

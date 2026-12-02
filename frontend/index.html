@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en" data-theme="void">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <title>VYRON — Where Every Connection Comes Alive</title>
+    <meta
+      name="description"
+      content="One space. Every connection. Experience real-time conversations, HD audio & video calls, and private rooms without boundaries."
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body class="antialiased selection:bg-purple-500/30 selection:text-cyan-200">
+    <div id="root"></div>
+    <script>
+      (function () {
+        if (window.location.protocol !== 'file:') return;
+        var root = document.getElementById('root');
+        document.body.style.margin = '0';
+        document.body.style.minHeight = '100vh';
+        document.body.style.display = 'flex';
+        document.body.style.alignItems = 'center';
+        document.body.style.justifyContent = 'center';
+        document.body.style.background = 'radial-gradient(circle at top left, #1c1042, #05060f 55%)';
+        document.body.style.color = '#f1f5f9';
+        document.body.style.fontFamily = '"Plus Jakarta Sans", system-ui, sans-serif';
+
+        function renderCard(html) {
+          root.innerHTML =
+            '<div style="max-width:460px;width:90%;padding:32px;border-radius:24px;background:rgba(13,18,38,0.85);border:1px solid rgba(139,92,246,0.35);box-shadow:0 20px 60px rgba(0,0,0,0.6);text-align:center;">' +
+            '<div style="font-size:24px;font-weight:800;letter-spacing:0.2em;background:linear-gradient(120deg,#a855f7,#3b82f6,#22d3ee);-webkit-background-clip:text;color:transparent;margin-bottom:8px;">VYRON</div>' +
+            html +
+            '</div>';
+        }
+
+        function probeServer(url) {
+          return new Promise(function (resolve) {
+            var settled = false;
+            var timer = setTimeout(function () {
+              if (!settled) { settled = true; resolve(null); }
+            }, 2500);
+
+            function finish(ok) {
+              if (settled) return;
+              settled = true;
+              clearTimeout(timer);
+              resolve(ok ? url : null);
+            }
+
+            if (typeof fetch === 'function') {
+              fetch(url + '/favicon.svg?probe=' + Date.now(), { mode: 'no-cors', cache: 'no-store' })
+                .then(function () { finish(true); })
+                .catch(function () {
+                  var img = new Image();
+                  img.onload = function () { finish(true); };
+                  img.onerror = function () { finish(false); };
+                  img.src = url + '/favicon.svg?probe=' + Date.now();
+                });
+              return;
+            }
+
+            var img = new Image();
+            img.onload = function () { finish(true); };
+            img.onerror = function () { finish(false); };
+            img.src = url + '/favicon.svg?probe=' + Date.now();
+          });
+        }
+
+        function connectToServer() {
+          renderCard('<p style="color:#94a3b8;font-size:14px;">Connecting to local VYRON server...</p>');
+          var targets = ['http://localhost:5173', 'http://localhost:3001'];
+          Promise.all(targets.map(probeServer)).then(function (results) {
+            var live = results[0] || results[1];
+            if (live) {
+              window.location.replace(live + '/');
+              return;
+            }
+            renderCard(
+              '<p style="color:#cbd5e1;font-size:15px;line-height:1.6;margin:12px 0 20px;">VYRON uses a real-time backend, SQLite database, and WebRTC signaling server, so it runs over <strong>localhost</strong> rather than a static <code>file://</code> path.</p>' +
+              '<div style="text-align:left;background:rgba(5,6,15,0.8);border:1px solid rgba(139,92,246,0.25);border-radius:14px;padding:14px 16px;font-size:13px;color:#94a3b8;margin-bottom:20px;">' +
+              '1. Double-click <strong style="color:#22d3ee;">start-vyron.bat</strong> in the project folder<br/>' +
+              '2. Or run <code style="color:#c084fc;">npm.cmd run dev</code> in terminal' +
+              '</div>' +
+              '<button id="vyron-retry" style="cursor:pointer;padding:11px 22px;border:none;border-radius:12px;font-weight:700;color:#fff;background:linear-gradient(135deg,#7c3aed,#3b82f6,#06b6d4);">Retry Connection</button>'
+            );
+            var btn = document.getElementById('vyron-retry');
+            if (btn) btn.onclick = connectToServer;
+          });
+        }
+        connectToServer();
+      })();
+    </script>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
